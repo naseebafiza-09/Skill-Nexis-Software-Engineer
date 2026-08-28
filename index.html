@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Skill Nexis - Week 1 Calculator</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #1e1e2e; color: #fff; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+        .calc-container { background: #252538; padding: 25px; border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.3); text-align: center; width: 300px; }
+        input, select, button { width: 100%; padding: 12px; margin: 8px 0; border-radius: 6px; border: none; font-size: 16px; box-sizing: border-box; }
+        input, select { background: #313244; color: white; }
+        button { background: #4f46e5; color: white; cursor: pointer; font-weight: bold; }
+        button:hover { background: #4338ca; }
+        #result { margin-top: 15px; font-size: 18px; font-weight: bold; color: #a6e3a1; }
+    </style>
+</head>
+<body>
+
+<div class="calc-container">
+    <h2>OOP Calculator</h2>
+    <input type="number" id="num1" placeholder="First Number">
+    <select id="operation">
+        <option value="add">+</option>
+        <option value="subtract">-</option>
+        <option value="multiply">*</option>
+        <option value="divide">/</option>
+    </select>
+    <input type="number" id="num2" placeholder="Second Number">
+    <button onclick="executeCalculation()">Calculate</button>
+    <div id="result">Result: 0</div>
+</div>
+
+<script>
+    // 1. SINGLE RESPONSIBILITY PRINCIPLE (SRP) & OPEN-CLOSED PRINCIPLE (OCP)
+    // Individual operation classes handle exactly one calculation type, making it easily extensible.
+    class AddOperation { execute(a, b) { return a + b; } }
+    class SubtractOperation { execute(a, b) { return a - b; } }
+    class MultiplyOperation { execute(a, b) { return a * b; } }
+    class DivideOperation { 
+        execute(a, b) { 
+            if (b === 0) throw new Error("Cannot divide by zero!");
+            return a / b; 
+        } 
+    }
+
+    // 2. DEPENDENCY INVERSION PRINCIPLE (DIP) & POLYMORPHISM
+    // The main engine does not hardcode operations; it receives map strategies dynamically.
+    class CalculatorEngine {
+        constructor() {
+            this.operations = {
+                'add': new AddOperation(),
+                'subtract': new SubtractOperation(),
+                'multiply': new MultiplyOperation(),
+                'divide': new DivideOperation()
+            };
+        }
+        calculate(operationKey, num1, num2) {
+            const operation = this.operations[operationKey];
+            if (!operation) throw new Error("Invalid Operation");
+            return operation.execute(num1, num2);
+        }
+    }
+
+    // Instantiate our OOP system
+    const myCalculator = new CalculatorEngine();
+
+    function executeCalculation() {
+        const n1 = parseFloat(document.getElementById('num1').value);
+        const n2 = parseFloat(document.getElementById('num2').value);
+        const op = document.getElementById('operation').value;
+        const resultDiv = document.getElementById('result');
+
+        if (isNaN(n1) || !isNaN(n2) === false) {
+            resultDiv.innerText = "Please enter valid numbers";
+            return;
+        }
+
+        try {
+            const output = myCalculator.calculate(op, n1, n2);
+            resultDiv.innerText = `Result: ${output}`;
+        } catch (error) {
+            resultDiv.innerText = error.message;
+        }
+    }
+</script>
+</body>
+</html>
